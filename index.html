@@ -6,773 +6,599 @@
   <title>Corgi Run - by Lucas Prado</title>
   <style>
     :root {
-      --mario-sky: #5c94fc;
-      --night-sky: #0f172a;
-      --primary: #FF9F1C; 
-      --secondary: #FFBF69;
-      --accent: #7f5af0;  
-      --background: #CBF3F0;
-      --text: #2EC4B6;
-      --text-dark: #2B2D42;
-      --white: #FFFFFF;
+      --bg: #0f0e17;
+      --surface: #1a1a2e;
+      --purple: #7f5af0;
+      --orange: #ff9f1c;
+      --text: #fffffe;
+      --muted: #a7a9be;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body { height: 100%; overflow: hidden; }
 
     body {
-      background-color: transparent; 
-      color: var(--text-dark);
-      overflow: hidden;
-      text-align: center;
-      user-select: none;
-      padding: 10px;
-      height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Poppins, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       display: flex;
       flex-direction: column;
-      touch-action: manipulation;
-    }
-
-    #game-container {
-      max-width: 800px;
-      margin: 0 auto;
-      position: relative;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding: 0 5px;
-      flex-wrap: wrap; 
-      gap: 10px;
-    }
-
-    h1 {
-      font-size: clamp(1.2rem, 4vw, 2.2rem);
-      font-weight: 900;
-      background: linear-gradient(45deg, var(--primary), var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-right: auto;
-    }
-
-    .header-stats {
-      display: flex;
-      align-items: center;
       gap: 8px;
+      padding: 10px;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
-    .icon-btn {
-      background: var(--white);
-      border: 2px solid #ccc;
-      border-radius: 50%;
+    header { display: flex; align-items: center; gap: 12px; }
+    h1 { font-size: clamp(1rem, 4.5vw, 1.4rem); font-weight: 700; margin-right: auto; white-space: nowrap; }
+    h1 span { color: var(--orange); }
+
+    .hud { font: 600 0.85rem ui-monospace, Consolas, monospace; color: var(--muted); white-space: nowrap; }
+    .hud b { color: var(--text); font-size: 1rem; }
+
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+    #mute-btn {
       width: 34px;
       height: 34px;
-      font-size: 1rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-      transition: all 0.2s ease;
-      padding-bottom: 2px;
-    }
-
-    .icon-btn:hover {
-      transform: scale(1.1);
-      border-color: var(--accent);
-    }
-
-    #high-score-header {
-      font-size: clamp(0.8rem, 3vw, 1rem);
-      color: var(--primary);
-      background: var(--white);
-      padding: 6px 12px;
-      border-radius: 25px;
-      border: 2px solid var(--primary);
-      box-shadow: 0 4px 6px rgba(255, 159, 28, 0.15);
-      font-weight: 700;
-    }
-
-    #score-display {
-      font-size: clamp(0.8rem, 3vw, 1rem);
-      color: var(--accent);
-      background: var(--white);
-      padding: 6px 12px;
-      border-radius: 25px;
-      border: 2px solid var(--accent);
-      box-shadow: 0 4px 6px rgba(127, 90, 240, 0.15);
-      font-weight: 700;
-    }
-
-    #game-area {
-      position: relative;
-      width: 100%;
-      flex: 1;
-      min-height: 200px;
-      background-color: var(--mario-sky);
-      border-radius: 15px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      border: 4px solid var(--white);
-      transition: background-color 8s ease; 
-    }
-
-    #game-area.night-mode {
-      background-color: var(--night-sky);
-    }
-
-    #game-area::after {
-      content: '';
-      position: absolute;
-      top: 20px;
-      right: 30px;
-      width: 35px;
-      height: 35px;
-      background: #fde047;
-      border-radius: 50%;
-      box-shadow: 0 0 20px #fef08a;
-      z-index: 0;
-      transition: background 8s ease, box-shadow 8s ease;
-    }
-
-    #game-area.night-mode::after {
-      background: #f1f5f9;
-      box-shadow: 0 0 20px #cbd5e1;
-    }
-
-    #stars-container {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      opacity: 0;
-      transition: opacity 8s ease;
-      pointer-events: none;
-    }
-
-    #game-area.night-mode #stars-container {
-      opacity: 1;
-    }
-
-    .star {
-      position: absolute;
-      background: white;
-      border-radius: 50%;
-      box-shadow: 0 0 4px white;
-      animation: twinkle 2s infinite ease-in-out alternate;
-    }
-
-    @keyframes twinkle {
-      0% { opacity: 0.3; transform: scale(0.8); }
-      100% { opacity: 1; transform: scale(1.2); }
-    }
-
-    .shooting-star {
-      position: absolute;
-      width: 60px;
-      height: 2px;
-      background: linear-gradient(90deg, rgba(255,255,255,0.8), transparent);
-      z-index: 0;
-    }
-
-    @keyframes shoot {
-      0% { transform: translateX(0) translateY(0) rotate(-45deg); opacity: 1; }
-      100% { transform: translateX(-300px) translateY(300px) rotate(-45deg); opacity: 0; }
-    }
-
-    .cloud {
-      position: absolute;
-      background: var(--white);
-      border-radius: 50px;
-      opacity: 0.8;
-      z-index: 1;
-      box-shadow: 20px 10px 0 5px var(--white), 40px 0px 0 0px var(--white);
-    }
-
-    @keyframes floatClouds {
-      0% { left: 100%; }
-      100% { left: -30%; }
-    }
-
-    #ground {
-      position: absolute;
-      bottom: 0;
-      width: 100%;
-      height: 35px; 
-      background-image: url('https://cc-cdn.adobe.com/graceland/ILST/pt_BR/2.0.0/8d6807d0-9f62-11ed-a5b5-9969fa92018a/CAPA_1.jpg?1674948291310');
-      background-size: auto 100%;
-      background-repeat: repeat-x;
-      border-top: 3px solid #2d6a4f;
-      z-index: 2;
-      transition: filter 8s ease;
-    }
-
-    #game-area.night-mode #ground {
-      filter: brightness(0.4);
-    }
-
-    .ground-moving {
-      animation: scrollGroundTexture 1s linear infinite;
-    }
-
-    @keyframes scrollGroundTexture {
-      from { background-position: 0 0; }
-      to { background-position: -200px 0; }
-    }
-
-    #corgi {
-      position: absolute;
-      bottom: 22px; 
-      left: 10%;
-      width: 80px;
-      height: 60px;
-      background-image: url('https://media.baamboozle.com/uploads/images/319422/1626469260_45848_gif-url.gif');
-      background-size: contain;
-      background-position: bottom;
-      background-repeat: no-repeat;
-      z-index: 4;
-    }
-
-    #obstacle {
-      position: absolute;
-      bottom: 35px; 
-      left: 100%; /* Voltamos a usar 'left' como na versão perfeita */
-      width: 45px; 
-      height: 55px; 
-      z-index: 3;
-      display: none;
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: bottom center;
-    }
-
-    /* --- LAYOUT DO MODAL OTIMIZADO (O visual novo, mas leve) --- */
-    .overlay-screen {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(255, 255, 255, 0.92); 
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 20;
-    }
-
-    .modal-box {
-      background: var(--white);
-      padding: 15px 25px; 
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(127, 90, 240, 0.15); 
-      width: 95%;
-      max-width: 450px; 
-      display: flex;
-      flex-direction: row; 
-      align-items: center;
-      gap: 20px;
-      text-align: left;
-    }
-
-    .modal-image-container {
       flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+    }
+    #mute-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #mute-btn .on { display: none; }
+    #mute-btn[aria-pressed="true"] .on { display: block; }
+    #mute-btn[aria-pressed="true"] .off { display: none; }
+
+    #stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
+      background: rgba(15, 14, 23, 0.55);
+      padding: 12px;
     }
+    #overlay[hidden] { display: none; }
 
-    .modal-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+    .panel {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 20px 24px;
+      text-align: center;
+      width: min(100%, 320px);
     }
+    .panel h2 { font-size: 1.35rem; margin-bottom: 4px; }
+    .panel p { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
+    .panel p.record { color: var(--orange); font-weight: 600; }
 
-    .modal-box h2 {
-      background: linear-gradient(45deg, var(--accent), var(--primary)); 
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-size: 1.5rem; 
-      margin-bottom: 2px; 
-      line-height: 1.2;
-    }
-
-    .modal-box p {
-      color: #64748b;
-      margin-bottom: 12px; 
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-
-    .corgi-ready-img, .game-over-img {
-      width: 80px; 
-      height: 80px; 
-      object-fit: contain;
-    }
-
-    .corgi-ready-img {
-      border-radius: 50%;
-    }
-
-    .stats-box {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 12px; 
+    #action-btn {
       width: 100%;
-    }
-
-    .stat-badge {
-      background: #fcfcfc;
-      border: 2px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 6px 10px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .stat-badge.score-badge { border-color: var(--accent); background: #f3f0ff; }
-    .stat-badge.score-badge .stat-value { color: var(--accent); }
-    
-    .stat-badge.best-badge { border-color: var(--primary); background: #fff8f0; }
-    .stat-badge.best-badge .stat-value { color: var(--primary); }
-
-    .stat-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      color: #64748b;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .stat-value {
-      font-size: 1.2rem;
-      font-weight: 900;
-      line-height: 1.1;
-    }
-
-    .action-btn {
-      padding: 10px 15px; 
-      background: linear-gradient(to right, var(--accent), #9374ff); 
-      color: var(--white);
-      border: none;
-      border-radius: 12px;
-      font-size: 0.95rem; 
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(127, 90, 240, 0.4);
-      transition: all 0.2s ease;
-      width: 100%;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .action-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(127, 90, 240, 0.6);
-      filter: brightness(1.05);
-    }
-
-    .action-btn:active {
-      transform: translateY(1px);
-    }
-
-    #message { display: none; }
-
-    #controls {
-      margin-top: 8px;
-      color: #888;
-      font-size: 0.8rem;
-    }
-
-    #controls p { margin-bottom: 2px; }
-    
-    #credits {
-      font-size: 0.7rem;
+      min-height: 44px;
+      background: var(--purple);
+      color: var(--text);
+      border: 0;
+      border-radius: 10px;
+      font-size: 0.95rem;
       font-weight: 600;
-      color: #aaa;
     }
+    #action-btn:hover { background: #6a43dc; }
 
-    @media (max-width: 400px) {
-      .modal-box {
-        flex-direction: column;
-        text-align: center;
-        gap: 10px;
-      }
-      .stat-badge { align-items: center; }
-    }
+    footer { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.72rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div id="game-container">
-    <header>
-      <h1>Corgi Run</h1> 
-      <div class="header-stats">
-        <button id="mute-btn" class="icon-btn" title="Mute/Unmute">🔇</button>
-        <div id="high-score-header">Best: 0</div>
-        <div id="score-display">Score: 0</div>
-      </div>
-    </header>
+  <header>
+    <h1>Corgi <span>Run</span></h1>
+    <div class="hud"><span id="best-label">Best</span> <b id="best">0</b></div>
+    <div class="hud"><span id="score-label">Score</span> <b id="score">0</b></div>
+    <button id="mute-btn" aria-pressed="false" aria-label="Sound">
+      <svg class="off" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>
+      <svg class="on" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+    </button>
+  </header>
 
-    <div id="game-area">
-      <div id="stars-container"></div>
-      
-      <div id="start-screen" class="overlay-screen">
-        <div class="modal-box">
-          <div class="modal-image-container">
-            <img src="https://wallpapers.com/images/hd/smiling-corgi-headshot-png-l2qngaxx0vtgc2u9.jpg" alt="Smiling Corgi" class="corgi-ready-img">
-          </div>
-          <div class="modal-content">
-            <h2>Ready to Run?</h2>
-            <p>Dodge the cacti and ghosts!</p>
-            <button id="start-btn" class="action-btn">Start Game</button>
-          </div>
-        </div>
+  <div id="stage">
+    <canvas id="canvas" tabindex="0" aria-label="Corgi Run"></canvas>
+    <div id="overlay">
+      <div class="panel" role="status">
+        <h2 id="panel-title"></h2>
+        <p id="panel-text"></p>
+        <button id="action-btn"></button>
       </div>
-      
-      <div id="message" class="overlay-screen">
-        <div class="modal-box">
-          <div class="modal-image-container">
-            <img src="https://i.redd.it/1mys0cr085c91.png" alt="Funny Dead Corgi" class="game-over-img">
-          </div>
-          <div class="modal-content">
-            <h2>Game Over!</h2>
-            <div class="stats-box">
-              <div class="stat-badge score-badge">
-                <span class="stat-label">Score</span>
-                <span class="stat-value" id="final-score">0</span>
-              </div>
-              <div class="stat-badge best-badge">
-                <span class="stat-label">Best</span>
-                <span class="stat-value" id="high-score">0</span>
-              </div>
-            </div>
-            <button id="restart-btn" class="action-btn">Play Again</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="corgi"></div>
-      <div id="obstacle"></div>
-      <div id="ground"></div>
     </div>
-
-    <div id="controls">
-      <p>Tap, Click, or press Spacebar to jump!</p>
-      <div id="credits">Developed by Lucas Prado</div> </div>
   </div>
 
-  <script>
-    const ASSETS = {
-      cactus: 'https://static.vecteezy.com/system/resources/previews/009/400/064/non_2x/cactus-clipart-design-illustration-free-png.png',
-      ghost: 'https://static.vecteezy.com/system/resources/previews/011/793/532/non_2x/simplicity-halloween-ghost-freehand-drawing-flat-design-free-png.png'
-    };
+  <footer>
+    <span id="hint"></span>
+    <span>Developed by Lucas Prado</span>
+  </footer>
 
-    const DOM = {
-      corgi: document.getElementById('corgi'),
-      obstacle: document.getElementById('obstacle'),
-      message: document.getElementById('message'),
-      scoreDisplay: document.getElementById('score-display'),
-      highScoreHeader: document.getElementById('high-score-header'),
-      finalScore: document.getElementById('final-score'),
-      highScoreText: document.getElementById('high-score'),
-      gameArea: document.getElementById('game-area'),
-      startScreen: document.getElementById('start-screen'),
-      ground: document.getElementById('ground'),
-      starsContainer: document.getElementById('stars-container'),
-      muteBtn: document.getElementById('mute-btn')
-    };
+<script>
+// ================= TEXTOS =================
+const TEXTS = {
+  en: { best: 'Best', score: 'Score', sound: 'Sound', readyT: 'Ready to run?', readyP: 'Jump over cacti, dodge ghosts and grab the bones.', start: 'Start', overT: 'Game over', overP: n => `You scored ${n} points.`, record: n => `New record: ${n} points!`, again: 'Play again', pauseT: 'Paused', pauseP: 'The corgi is catching its breath.', resume: 'Keep running', hint: 'Tap or press Space to jump. Hold to jump higher.' },
+  pt: { best: 'Recorde', score: 'Pontos', sound: 'Som', readyT: 'Bora correr?', readyP: 'Pule os cactos, desvie dos fantasmas e pegue os ossos.', start: 'Começar', overT: 'Fim de jogo', overP: n => `Você fez ${n} pontos.`, record: n => `Recorde novo: ${n} pontos!`, again: 'Jogar de novo', pauseT: 'Pausado', pauseP: 'O corgi está recuperando o fôlego.', resume: 'Continuar', hint: 'Toque ou aperte Espaço para pular. Segure para pular mais alto.' },
+  es: { best: 'Récord', score: 'Puntos', sound: 'Sonido', readyT: '¿Listo para correr?', readyP: 'Salta los cactus, esquiva los fantasmas y atrapa los huesos.', start: 'Empezar', overT: 'Fin del juego', overP: n => `Hiciste ${n} puntos.`, record: n => `¡Nuevo récord: ${n} puntos!`, again: 'Jugar otra vez', pauseT: 'En pausa', pauseP: 'El corgi está tomando aire.', resume: 'Seguir', hint: 'Toca o pulsa Espacio para saltar. Mantén para saltar más alto.' },
+  pl: { best: 'Rekord', score: 'Wynik', sound: 'Dźwięk', readyT: 'Gotowy do biegu?', readyP: 'Przeskakuj kaktusy, omijaj duchy i zbieraj kości.', start: 'Start', overT: 'Koniec gry', overP: n => `Twój wynik: ${n}.`, record: n => `Nowy rekord: ${n}!`, again: 'Zagraj jeszcze raz', pauseT: 'Pauza', pauseP: 'Corgi łapie oddech.', resume: 'Biegnij dalej', hint: 'Dotknij lub naciśnij spację, by skoczyć. Przytrzymaj, by skoczyć wyżej.' },
+};
 
-    const state = {
-      isGaming: false,
-      score: 0,
-      highScore: 0,
-      speed: 7, 
-      frames: 0,
-      corgiY: 0,
-      corgiVelocity: 0,
-      gravity: 0.8,    
-      jumpPower: -16, 
-      isGrounded: true,
-      obstacleX: 1000,
-      gameLoopId: null,
-      isMuted: true // Inicia MUDO!
-    };
+// O jogo usa o idioma da página do portfólio que o carregou (ou o do navegador)
+function detectLang() {
+  let lang = new URLSearchParams(location.search).get('lang');
+  if (!lang) {
+    try { if (window.parent !== window) lang = window.parent.document.documentElement.lang; } catch (e) {}
+  }
+  lang = (lang || navigator.language || 'en').slice(0, 2).toLowerCase();
+  return TEXTS[lang] ? lang : 'en';
+}
+const LANG = detectLang();
+const T = TEXTS[LANG];
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+// ================= PIXEL ART (sem imagens externas) =================
+const PALETTE = { o: '#e8923a', w: '#fff4e2', k: '#2b2230', p: '#f08a9b', g: '#eef2ff', b: '#fdf6e3', s: '#c9b99a' };
 
-    function playJumpSound() {
-      if (state.isMuted) return; 
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      
-      const osc = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
-      
-      osc.type = 'sine';
-      osc.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      
-      const now = audioCtx.currentTime;
-      osc.frequency.setValueAtTime(300, now);
-      osc.frequency.exponentialRampToValueAtTime(600, now + 0.1);
-      
-      gainNode.gain.setValueAtTime(0.2, now);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-      
-      osc.start(now);
-      osc.stop(now + 0.1);
+const CORGI_BODY = [
+  '...............o....o',
+  '..............opo..opo',
+  '..............oppooppo',
+  '..............oooooooo',
+  '.............ooooooooo',
+  '.............oookoooko',
+  '.............ooooowwwwwk',
+  '.oo..........oooowwwwwww',
+  'owooooooooooooooowwwpp',
+  'owooooooooooooooowww',
+  '..ooooooooooooooww',
+  '..ooooooooooooowww',
+  '..owwooooooooowww',
+  '..wwwwwwwwwwwwww',
+];
+const LEGS = {
+  runA: ['..ww.ww.....ww.ww', '.ww...ww...ww...ww'],
+  runB: ['...wwww......wwww', '....ww........ww'],
+  jump: ['.www.........www', 'ww.............ww'],
+};
+const GHOST = [
+  '....gggg',
+  '..gggggggg',
+  '.gggggggggg',
+  '.ggkkggkkgg',
+  'gggkkggkkggg',
+  'gggggggggggg',
+  'gggggkkggggg',
+  'gggggggggggg',
+  'gggggggggggg',
+  'gg.ggg.ggg.g',
+  'g...g...g...',
+];
+const BONE = [
+  'bb.....bb',
+  'bbb...bbb',
+  '.bbbbbbb.',
+  'bbbsssbbb',
+  'bb.....bb',
+];
+
+const PX = 3; // tamanho de cada pixel do desenho
+
+function drawSprite(rows, x, y) {
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < rows[r].length; c++) {
+      const color = PALETTE[rows[r][c]];
+      if (!color) continue;
+      ctx.fillStyle = color;
+      // o +0.5 evita frestas entre os pixels quando a tela é redimensionada
+      ctx.fillRect(Math.round(x) + c * PX, Math.round(y) + r * PX, PX + 0.5, PX + 0.5);
     }
+  }
+}
 
-    function playGameOverSound() {
-      if (state.isMuted) return; 
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      
-      const osc = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
-      
-      osc.type = 'sawtooth';
-      osc.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      
-      const now = audioCtx.currentTime;
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.exponentialRampToValueAtTime(50, now + 0.5);
-      
-      gainNode.gain.setValueAtTime(0.3, now);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-      
-      osc.start(now);
-      osc.stop(now + 0.5);
+// ================= ESTADO =================
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const $ = id => document.getElementById(id);
+
+const GROUND_H = 36;
+const GRAVITY = 2200;
+const JUMP_SPEED = 700;
+const SHORT_JUMP_SPEED = 380;
+const START_SPEED = 300;
+const MAX_SPEED = 620;
+const CORGI_W = 72;
+const CORGI_H = 48;
+const CORGI_X = 40;
+
+let W = 800, H = 360; // tamanho do mundo (recalculado no resize)
+
+const game = {
+  mode: 'ready', // ready | running | paused | over
+  score: 0,
+  best: 0,
+  speed: START_SPEED,
+  y: 0,          // altura do corgi acima do chão
+  vy: 0,
+  jumpQueued: 0, // aceita o toque um pouquinho antes de pousar
+  obstacles: [],
+  bones: [],
+  particles: [],
+  nextIn: 0,
+  distance: 0,
+  night: 0,      // 0 = dia, 1 = noite (transição suave)
+  time: 0,
+  overAt: 0,
+};
+
+try { game.best = parseInt(localStorage.getItem('corgiHighScore'), 10) || 0; } catch (e) {}
+
+const clouds = Array.from({ length: 5 }, (_, i) => ({ x: i * 220 + Math.random() * 120, y: 20 + Math.random() * 90, s: 0.7 + Math.random() * 0.7 }));
+const stars = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random() * 0.65, r: Math.random() < 0.2 ? 3 : 2, t: Math.random() * 6 }));
+
+// ================= SOM =================
+let audio = null;
+let muted = true; // começa mudo
+
+function beep(type, from, to, length, volume) {
+  if (muted || !audio) return;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const now = audio.currentTime;
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, now);
+  osc.frequency.exponentialRampToValueAtTime(to, now + length);
+  gain.gain.setValueAtTime(volume, now);
+  gain.gain.exponentialRampToValueAtTime(0.01, now + length);
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start(now);
+  osc.stop(now + length);
+}
+
+// ================= CONTROLES =================
+function showPanel(title, text, button, isRecord) {
+  $('panel-title').textContent = title;
+  $('panel-text').textContent = text;
+  $('panel-text').classList.toggle('record', !!isRecord);
+  $('action-btn').textContent = button;
+  $('overlay').hidden = false;
+}
+
+function start() {
+  Object.assign(game, { mode: 'running', score: 0, speed: START_SPEED, y: 0, vy: 0, jumpQueued: 0, obstacles: [], bones: [], particles: [], nextIn: 250, distance: 0, night: 0 });
+  $('overlay').hidden = true;
+  $('score').textContent = 0;
+  canvas.focus({ preventScroll: true });
+}
+
+function resume() {
+  game.mode = 'running';
+  $('overlay').hidden = true;
+  canvas.focus({ preventScroll: true });
+}
+
+function pause() {
+  if (game.mode !== 'running') return;
+  game.mode = 'paused';
+  showPanel(T.pauseT, T.pauseP, T.resume);
+}
+
+function press() {
+  if (game.mode === 'running') { game.jumpQueued = 0.12; return; }
+  if (game.mode === 'paused') return resume();
+  // pequena trava pra não reiniciar sem querer logo depois de morrer
+  if (game.mode === 'over' && performance.now() - game.overAt < 500) return;
+  start();
+}
+
+function release() {
+  if (game.vy > SHORT_JUMP_SPEED) game.vy = SHORT_JUMP_SPEED;
+}
+
+const JUMP_KEYS = ['Space', 'ArrowUp', 'KeyW'];
+
+window.addEventListener('keydown', e => {
+  if (!JUMP_KEYS.includes(e.code)) return;
+  if (e.target.tagName === 'BUTTON') return; // o botão focado já trata a tecla
+  e.preventDefault();
+  if (!e.repeat) press();
+});
+window.addEventListener('keyup', e => { if (JUMP_KEYS.includes(e.code)) release(); });
+
+// pointerdown cobre mouse, dedo e caneta de uma vez (sem pulo duplicado no celular)
+canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.focus({ preventScroll: true }); press(); });
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+
+$('action-btn').addEventListener('click', () => game.mode === 'paused' ? resume() : start());
+
+$('mute-btn').addEventListener('click', () => {
+  muted = !muted;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!muted && !audio && Ctx) audio = new Ctx();
+  if (!muted && audio) audio.resume();
+  $('mute-btn').setAttribute('aria-pressed', String(!muted));
+  $('mute-btn').blur();
+});
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+window.addEventListener('blur', pause);
+
+// ================= LÓGICA =================
+function spawn() {
+  const isNight = Math.floor(game.score / 200) % 2 === 1;
+  const x = W + 20;
+  const roll = Math.random();
+
+  if (isNight && roll < 0.6) {
+    // fantasma baixo: pule. fantasma alto: passe por baixo, NÃO pule
+    const high = Math.random() < 0.35;
+    game.obstacles.push({ type: 'ghost', x, w: 36, h: 33, lift: high ? 64 : 6 });
+  } else {
+    const kinds = [{ w: 22, h: 38, n: 1 }, { w: 26, h: 54, n: 1 }, { w: 48, h: 38, n: 2 }];
+    const k = kinds[Math.floor(Math.random() * (game.score < 40 ? 1 : kinds.length))];
+    game.obstacles.push({ type: 'cactus', x, w: k.w, h: k.h, n: k.n, lift: 0 });
+  }
+
+  // distância sempre suficiente pra pousar e pular de novo
+  game.nextIn = game.speed * (0.85 + Math.random() * 0.75);
+
+  if (Math.random() < 0.35) game.bones.push({ x: x + game.nextIn / 2, lift: 60 + Math.random() * 45 });
+}
+
+function overlaps(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function dust(n) {
+  for (let i = 0; i < n; i++) {
+    game.particles.push({ x: CORGI_X + 10 + Math.random() * 20, y: Math.random() * 4, vx: -40 - Math.random() * 80, vy: 20 + Math.random() * 60, life: 0.4 });
+  }
+}
+
+function update(dt) {
+  game.speed = Math.min(MAX_SPEED, game.speed + 5 * dt);
+  const move = game.speed * dt;
+  game.distance += move;
+
+  // pulo
+  if (game.jumpQueued > 0) {
+    game.jumpQueued -= dt;
+    if (game.y === 0) {
+      game.vy = JUMP_SPEED;
+      game.jumpQueued = 0;
+      dust(6);
+      beep('sine', 300, 600, 0.1, 0.2);
     }
+  }
+  if (game.y > 0 || game.vy > 0) {
+    game.vy -= GRAVITY * dt;
+    game.y += game.vy * dt;
+    if (game.y <= 0) { game.y = 0; game.vy = 0; dust(4); }
+  }
 
-    function init() {
-      const savedScore = localStorage.getItem('corgiHighScore');
-      if (savedScore) {
-        state.highScore = parseInt(savedScore, 10);
-        DOM.highScoreHeader.textContent = `Best: ${state.highScore}`;
-        DOM.highScoreText.textContent = state.highScore; 
-      }
+  const before = Math.floor(game.score);
+  game.score += dt * 8;
+  if (Math.floor(game.score / 100) > Math.floor(before / 100)) beep('square', 660, 990, 0.12, 0.08);
 
-      createClouds();
-      createStars();
-      setupEvents();
+  game.nextIn -= move;
+  if (game.nextIn <= 0) spawn();
+
+  // caixa de colisão um pouco menor que o desenho, pra ser justo
+  const dog = { x: CORGI_X + 12, y: game.y + 4, w: CORGI_W - 22, h: CORGI_H - 16 };
+
+  for (const o of game.obstacles) {
+    o.x -= move;
+    if (overlaps(dog, { x: o.x + 5, y: o.lift, w: o.w - 10, h: o.h - 6 })) return gameOver();
+  }
+  game.obstacles = game.obstacles.filter(o => o.x + o.w > -10);
+
+  game.bones = game.bones.filter(b => {
+    b.x -= move;
+    if (overlaps(dog, { x: b.x - 4, y: b.lift - 8, w: 35, h: 31 })) {
+      game.score += 10;
+      beep('triangle', 700, 1200, 0.15, 0.2);
+      return false;
     }
+    return b.x > -40;
+  });
 
-    function createClouds() {
-      DOM.gameArea.querySelectorAll('.cloud').forEach(c => c.remove());
-      for (let i = 0; i < 4; i++) {
-        const cloud = document.createElement('div');
-        cloud.className = 'cloud';
-        cloud.style.width = `${Math.random() * 50 + 40}px`;
-        cloud.style.height = `${Math.random() * 15 + 15}px`;
-        cloud.style.top = `${Math.random() * 25}%`;
-        
-        const duration = Math.random() * 15 + 15; 
-        const delay = Math.random() * -30; 
-        cloud.style.animation = `floatClouds ${duration}s linear ${delay}s infinite`;
-        
-        DOM.gameArea.appendChild(cloud);
-      }
+  $('score').textContent = Math.floor(game.score);
+}
+
+function gameOver() {
+  game.mode = 'over';
+  game.overAt = performance.now();
+  const final = Math.floor(game.score);
+  const isRecord = final > game.best;
+  if (isRecord) {
+    game.best = final;
+    try { localStorage.setItem('corgiHighScore', final); } catch (e) {}
+    $('best').textContent = final;
+  }
+  $('score').textContent = final;
+  beep('sawtooth', 150, 50, 0.5, 0.3);
+  showPanel(T.overT, isRecord ? T.record(final) : T.overP(final), T.again, isRecord);
+}
+
+// ================= DESENHO =================
+function mix(a, b, t) {
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+}
+
+function drawCactus(o, base) {
+  const w = o.w / o.n;
+  for (let i = 0; i < o.n; i++) {
+    const x = Math.round(o.x + i * w);
+    const h = o.h - i * 8;
+    ctx.fillStyle = '#2f9e5b';
+    ctx.fillRect(x + w / 2 - 5, base - h, 10, h);
+    ctx.fillRect(x, base - h * 0.7, 5, h * 0.3);
+    ctx.fillRect(x, base - h * 0.45, w / 2, 5);
+    ctx.fillRect(x + w - 5, base - h * 0.82, 5, h * 0.28);
+    ctx.fillRect(x + w / 2, base - h * 0.58, w / 2, 5);
+    ctx.fillStyle = '#5fcf86';
+    ctx.fillRect(x + w / 2 - 2, base - h + 4, 2, h - 8);
+  }
+}
+
+function draw() {
+  const base = H - GROUND_H;
+  const n = game.night;
+
+  ctx.fillStyle = mix([92, 148, 252], [26, 24, 52], n);
+  ctx.fillRect(0, 0, W, H);
+
+  // estrelas
+  if (n > 0) {
+    for (const s of stars) {
+      ctx.globalAlpha = n * (0.5 + 0.5 * Math.sin(game.time * 2 + s.t));
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(s.x * W, s.y * H, s.r, s.r);
     }
+    ctx.globalAlpha = 1;
+  }
 
-    function createStars() {
-      for (let i = 0; i < 25; i++) {
-        const star = document.createElement('div');
-        star.className = 'star';
-        const size = Math.random() * 3 + 1;
-        star.style.width = `${size}px`;
-        star.style.height = `${size}px`;
-        star.style.left = `${Math.random() * 100}%`;
-        star.style.top = `${Math.random() * 50}%`;
-        star.style.animationDelay = `${Math.random() * 2}s`;
-        DOM.starsContainer.appendChild(star);
-      }
+  // sol / lua
+  ctx.fillStyle = mix([253, 224, 71], [226, 232, 240], n);
+  ctx.beginPath();
+  ctx.arc(W - 56, 44, 19, 0, Math.PI * 2);
+  ctx.fill();
+
+  // nuvens
+  ctx.fillStyle = `rgba(255,255,255,${0.85 - n * 0.65})`;
+  for (const c of clouds) {
+    const y = c.y + (base - 200) * 0.25;
+    ctx.fillRect(c.x, y, 60 * c.s, 15 * c.s);
+    ctx.fillRect(c.x + 12 * c.s, y - 9 * c.s, 30 * c.s, 9 * c.s);
+  }
+
+  // morros ao fundo (andam mais devagar)
+  ctx.fillStyle = mix([72, 120, 214], [38, 34, 70], n);
+  const shift = (game.distance * 0.2) % 260;
+  for (let x = -shift; x < W + 260; x += 260) {
+    ctx.beginPath();
+    ctx.ellipse(x + 130, base, 170, 62, 0, Math.PI, 0);
+    ctx.fill();
+  }
+
+  // chão
+  ctx.fillStyle = mix([106, 190, 78], [43, 82, 62], n);
+  ctx.fillRect(0, base, W, 8);
+  ctx.fillStyle = mix([176, 114, 62], [74, 52, 48], n);
+  ctx.fillRect(0, base + 8, W, GROUND_H - 8);
+  ctx.fillStyle = mix([140, 86, 46], [52, 36, 36], n);
+  const g = game.distance % 48;
+  for (let x = -g; x < W; x += 48) {
+    ctx.fillRect(x, base + 15, 9, 4);
+    ctx.fillRect(x + 25, base + 26, 6, 4);
+  }
+
+  for (const o of game.obstacles) {
+    if (o.type === 'cactus') drawCactus(o, base);
+    else drawSprite(GHOST, o.x, base - o.lift - o.h + Math.sin(game.time * 6 + o.x / 40) * 3);
+  }
+  for (const b of game.bones) drawSprite(BONE, b.x, base - b.lift - 15 + Math.sin(game.time * 5) * 3);
+
+  ctx.fillStyle = 'rgba(255,244,226,0.8)';
+  for (const p of game.particles) ctx.fillRect(p.x, base - p.y, 4, 4);
+
+  // sombra
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  const shadow = Math.max(18, 48 - game.y * 0.25);
+  ctx.fillRect(CORGI_X + (CORGI_W - shadow) / 2, base + 1, shadow, 4);
+
+  // corgi
+  const legs = game.y > 0 ? LEGS.jump : (game.mode === 'running' && Math.floor(game.distance / 28) % 2 ? LEGS.runB : LEGS.runA);
+  const sprite = CORGI_BODY.concat(legs);
+  const top = base - game.y - sprite.length * PX;
+  if (game.mode === 'over') {
+    // capotou: patinhas pro ar
+    ctx.save();
+    ctx.translate(0, top * 2 + sprite.length * PX);
+    ctx.scale(1, -1);
+    drawSprite(sprite, CORGI_X, top);
+    ctx.restore();
+  } else {
+    drawSprite(sprite, CORGI_X, top);
+  }
+}
+
+// ================= LOOP =================
+// Passo fixo: o jogo roda na mesma velocidade em telas de 60, 120 ou 144 Hz
+const STEP = 1 / 120;
+let last = performance.now();
+let acc = 0;
+
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000);
+  last = now;
+
+  if (game.mode !== 'paused') {
+    game.time += dt;
+    const target = Math.floor(game.score / 200) % 2;
+    game.night += Math.sign(target - game.night) * Math.min(Math.abs(target - game.night), dt / 3);
+
+    for (const c of clouds) {
+      c.x -= dt * 14 * c.s;
+      if (c.x < -80) c.x = W + Math.random() * 150;
     }
+    for (const p of game.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+    game.particles = game.particles.filter(p => p.life > 0);
+  }
 
-    function spawnShootingStar() {
-      const star = document.createElement('div');
-      star.className = 'shooting-star';
-      star.style.left = `${Math.random() * 60 + 40}%`;
-      star.style.top = `${Math.random() * 20}%`;
-      star.style.animation = 'shoot 1.2s linear forwards';
-      DOM.starsContainer.appendChild(star);
-      
-      setTimeout(() => star.remove(), 1200);
-    }
+  acc += dt;
+  while (acc >= STEP) {
+    if (game.mode === 'running') update(STEP);
+    acc -= STEP;
+  }
 
-    function setupEvents() {
-      document.getElementById('start-btn').addEventListener('click', startGame);
-      document.getElementById('restart-btn').addEventListener('click', startGame);
-      
-      DOM.muteBtn.addEventListener('click', () => {
-        state.isMuted = !state.isMuted;
-        DOM.muteBtn.textContent = state.isMuted ? '🔇' : '🔊';
-        DOM.muteBtn.blur(); 
-      });
+  draw();
+  requestAnimationFrame(frame);
+}
 
-      const jumpHandler = (e) => {
-        if(e.code === 'Space') e.preventDefault(); 
-        if (!state.isGaming && e.type !== 'keydown') return;
-        if (!state.isGaming && ['Space', 'ArrowUp', 'w'].includes(e.code)) return startGame();
-        jump();
-      };
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  // mostra pelo menos 520 x 260 unidades de mundo, em qualquer tela
+  const scale = Math.min(rect.width / 520, rect.height / 260);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = rect.width / scale;
+  H = rect.height / scale;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+}
 
-      document.addEventListener('touchstart', jumpHandler, { passive: false });
-      document.addEventListener('mousedown', jumpHandler);
-      document.addEventListener('keydown', (e) => {
-        if (['Space', 'ArrowUp', 'w'].includes(e.code)) jumpHandler(e);
-      });
-    }
+// ================= INÍCIO =================
+document.documentElement.lang = LANG;
+$('best-label').textContent = T.best;
+$('score-label').textContent = T.score;
+$('best').textContent = game.best;
+$('hint').textContent = T.hint;
+$('mute-btn').setAttribute('aria-label', T.sound);
+showPanel(T.readyT, T.readyP, T.start);
 
-    function jump() {
-      if (state.isGrounded && state.isGaming) {
-        state.corgiVelocity = state.jumpPower;
-        state.isGrounded = false;
-        playJumpSound();
-      }
-    }
-
-    function startGame() {
-      if (!state.isMuted && audioCtx.state === 'suspended') audioCtx.resume();
-      
-      state.isGaming = true;
-      state.score = 0;
-      state.frames = 0;
-      state.speed = 7; 
-      state.corgiY = 0;
-      state.obstacleX = DOM.gameArea.offsetWidth + 50;
-      state.corgiVelocity = 0;
-      
-      DOM.gameArea.classList.remove('night-mode');
-      DOM.startScreen.style.display = 'none';
-      DOM.message.style.display = 'none';
-      
-      DOM.obstacle.style.backgroundImage = `url(${ASSETS.cactus})`;
-      DOM.obstacle.style.display = 'block';
-      
-      DOM.ground.classList.add('ground-moving');
-      DOM.scoreDisplay.textContent = `Score: 0`;
-
-      if (state.gameLoopId) cancelAnimationFrame(state.gameLoopId);
-      gameLoop();
-    }
-
-    function gameLoop() {
-      if (!state.isGaming) return;
-
-      updatePhysics();
-      updateObstacle();
-      checkCollision();
-      updateScore();
-
-      if (DOM.gameArea.classList.contains('night-mode') && Math.random() < 0.005) {
-        spawnShootingStar();
-      }
-
-      state.gameLoopId = requestAnimationFrame(gameLoop);
-    }
-
-    function updatePhysics() {
-      state.corgiVelocity += state.gravity;
-      state.corgiY += state.corgiVelocity;
-
-      if (state.corgiY >= 0) {
-        state.corgiY = 0;
-        state.isGrounded = true;
-        state.corgiVelocity = 0;
-      }
-
-      DOM.corgi.style.transform = `translateY(${state.corgiY}px)`;
-    }
-
-    function updateObstacle() {
-      state.obstacleX -= state.speed;
-      
-      if (state.obstacleX < -80) {
-        state.obstacleX = DOM.gameArea.offsetWidth + Math.random() * 400 + 200; 
-        
-        if (DOM.gameArea.classList.contains('night-mode')) {
-          DOM.obstacle.style.backgroundImage = `url(${ASSETS.ghost})`; 
-        } else {
-          DOM.obstacle.style.backgroundImage = `url(${ASSETS.cactus})`; 
-        }
-      }
-      
-      // DE VOLTA AO "LEFT" RAIZ QUE DEU CERTO ANTES!
-      DOM.obstacle.style.left = `${state.obstacleX}px`;
-    }
-
-    function updateScore() {
-      state.frames++;
-      if (state.frames % 10 === 0) {
-        state.score++;
-        DOM.scoreDisplay.textContent = `Score: ${state.score}`;
-        
-        if (state.score % 50 === 0) {
-          state.speed += 0.8; 
-        }
-
-        const cycle = Math.floor(state.score / 200);
-        if (cycle % 2 !== 0) {
-          DOM.gameArea.classList.add('night-mode');
-        } else {
-          DOM.gameArea.classList.remove('night-mode');
-        }
-      }
-    }
-
-    function checkCollision() {
-      const corgiRect = DOM.corgi.getBoundingClientRect();
-      const obsRect = DOM.obstacle.getBoundingClientRect();
-
-      const toleranceX = 15; 
-      const toleranceY = 15;
-
-      if (
-        corgiRect.right - toleranceX > obsRect.left &&
-        corgiRect.left + toleranceX < obsRect.right &&
-        corgiRect.bottom - toleranceY > obsRect.top &&
-        corgiRect.top + toleranceY < obsRect.bottom
-      ) {
-        gameOver();
-      }
-    }
-
-    function gameOver() {
-      state.isGaming = false;
-      DOM.ground.classList.remove('ground-moving');
-      
-      playGameOverSound();
-      
-      if (state.score > state.highScore) {
-        state.highScore = state.score;
-        localStorage.setItem('corgiHighScore', state.highScore);
-      }
-      
-      DOM.highScoreHeader.textContent = `Best: ${state.highScore}`;
-      DOM.finalScore.textContent = state.score;
-      DOM.highScoreText.textContent = state.highScore;
-      
-      DOM.message.style.display = 'flex';
-    }
-
-    window.addEventListener('load', init);
-  </script>
+new ResizeObserver(resize).observe($('stage'));
+resize();
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>
